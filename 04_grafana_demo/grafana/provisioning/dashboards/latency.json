@@ -1,0 +1,107 @@
+{
+  "id": null,
+  "uid": "latency-demo",
+  "title": "Python Latency Profiling Demo",
+  "tags": ["latency", "profiling", "prometheus"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "3s",
+  "time": {
+    "from": "now-3m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Latency Quantiles (p50, p95, p99)",
+      "id": 1,
+      "datasource": "Prometheus",
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 7 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(request_latency_seconds_bucket[1m])) by (le))",
+          "legendFormat": "p50"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(request_latency_seconds_bucket[1m])) by (le))",
+          "legendFormat": "p95"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(request_latency_seconds_bucket[1m])) by (le))",
+          "legendFormat": "p99"
+        }
+      ]
+    },
+
+    {
+      "type": "heatmap",
+      "title": "Latency Heatmap (Collapsed Buckets)",
+      "id": 2,
+      "datasource": "Prometheus",
+      "gridPos": { "x": 0, "y": 7, "w": 24, "h": 10 },
+      "targets": [
+        {
+          "expr": "sum by (le) (rate(request_latency_seconds_bucket[1m]))",
+          "legendFormat": "{{le}}"
+        }
+      ],
+      "options": {
+        "color": { "mode": "heatmap" }
+      }
+    },
+
+    {
+      "type": "bargauge",
+      "title": "Latency Distribution Snapshot (Last 60 Seconds)",
+      "id": 3,
+      "datasource": "Prometheus",
+      "gridPos": { "x": 0, "y": 17, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum by (le) (rate(request_latency_seconds_bucket[1m]))",
+          "legendFormat": "le={{le}}"
+        }
+      ],
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "valueMode": "color"
+      }
+    },
+
+    {
+      "type": "timeseries",
+      "title": "Latency Breakdown Over Time (Stacked Buckets)",
+      "id": 4,
+      "datasource": "Prometheus",
+      "gridPos": { "x": 12, "y": 17, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum by (le) (rate(request_latency_seconds_bucket[1m]))",
+          "legendFormat": "≤ {{le}}"
+        }
+      ],
+      "options": {
+        "legend": { "showLegend": true },
+        "tooltip": { "mode": "multi" },
+        "stacking": "normal"
+      }
+    },
+
+    {
+      "type": "timeseries",
+      "title": "Requests Per Second",
+      "id": 5,
+      "datasource": "Prometheus",
+      "gridPos": { "x": 0, "y": 25, "w": 24, "h": 6 },
+      "targets": [
+        {
+          "expr": "rate(request_latency_seconds_count[1m])",
+          "legendFormat": "RPS"
+        }
+      ]
+    }
+  ]
+}
+

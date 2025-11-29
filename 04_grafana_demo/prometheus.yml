@@ -1,0 +1,8 @@
+global:
+  scrape_interval: 1s
+
+scrape_configs:
+  - job_name: "python_server"
+    static_configs:
+      - targets: ["python-server:8000"]
+
